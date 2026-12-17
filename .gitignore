@@ -10,5 +10,7 @@
 !/docs/
 /docs/*
 !/docs/setup.md
-!/docs/dark.png
-!/docs/light.png
+!/docs/dark.webp
+!/docs/light.webp
+!/docs/web.webp
+!/docs/youtube.webp

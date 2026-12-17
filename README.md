@@ -1,10 +1,31 @@
 # Firefox Tint
 
-A Safari-inspired CSS theme for Firefox on macOS.
+![Firefox Tint in dark mode with a translucent New Tab page and a single toolbar](docs/dark.webp)
 
-[![Dark mode with one tab and a compact toolbar](docs/dark.png)](docs/dark.png) | [![Light mode with three tabs below the toolbar](docs/light.png)](docs/light.png)
-:---: | :---:
-Dark · One tab | Light · Multiple tabs
+<p align="center">
+  A Safari-inspired CSS theme for Firefox on macOS.<br>
+  <a href="https://github.com/CaspioNG/FirefoxTint/releases/latest/download/FirefoxTint.zip"><strong>Download Firefox Tint</strong></a> ·
+  <a href="#install-with-firefox-and-finder">Install</a> ·
+  <a href="https://github.com/CaspioNG/FirefoxTint/issues">Feedback</a>
+</p>
+
+## Light mode
+
+Open a second tab and the tab row appears below the toolbar.
+
+![Firefox Tint in light mode with three tabs and a row of Favorites](docs/light.webp)
+
+## Browsing with one tab
+
+The tab row folds away and the glass toolbar turns solid on websites.
+
+![The Firefox website with a compact toolbar and centered address](docs/web.webp)
+
+## YouTube in dark mode
+
+The toolbar matches YouTube’s dark background.
+
+![NASA’s YouTube channel with a dark toolbar and three tabs](docs/youtube.webp)
 
 <a id="install"></a>
 
