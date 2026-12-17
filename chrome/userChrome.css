@@ -1,0 +1,676 @@
+/* Firefox Tint · macOS */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  @media (-moz-platform: macos) and -moz-pref("browser.theme.native-theme") and
+         (prefers-reduced-transparency: no-preference) and
+         (forced-colors: none) and (prefers-contrast: no-preference) {
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes fx-tint-loading {
+        from { transform: translateX(0); }
+        to { transform: translateX(300%); }
+      }
+    }
+
+    /* Keep every override, including the optional glass backing, inside
+       browser windows with a normal toolbar. */
+    #main-window[customtitlebar]:not(
+      [lwtheme]:not([theme-effective-id="adaptive@firefoxtint.local"]),
+      [customizing], [privatebrowsingmode], [contentanalysisactive],
+      [inFullscreen], [inDOMFullscreen], [macOSNativeFullscreen], [fullscreenNavToolboxHidden],
+      [popup-window], [web-extension-popup-window], [chromeless-window], [chromehidden~="toolbar"],
+      [mini-window], [taskbartab], [aiwindow-immersive-view]
+    ) {
+      /* Set to 52px for a roomier toolbar. Preserve the control hit areas. */
+      --fx-toolbar-height: 44px;
+      &[uidensity="touch"] {
+        --fx-toolbar-height: 52px;
+      }
+      /* Both halves of Firefox's suggestion surface calculate their offsets
+         here. Keep the top edge inside the window at the smaller height. */
+      @media -moz-pref("browser.nova.enabled") {
+        &:not([uidensity="compact"]) {
+          --urlbar-background-overhang-open: clamp(0px, (var(--fx-toolbar-height) - var(--urlbar-height)) / 2 - 2px, 8px) !important;
+        }
+      }
+
+      /* Start solid, including while a search or navigation is loading. */
+      --fx-background: light-dark(#f2f2f4, #202022);
+      --fx-toolbar-shadow: 0 2px 4px -2px #00000026, 0 6px 12px -5px #00000021;
+      --fx-tab-strip: #303033;
+      --fx-selected-tab: #434346;
+      --fx-glass: light-dark(#ffffff0d, rgb(12 12 12 / 15%));
+      --fx-surface: light-dark(#ffffff5c, rgb(98 98 98 / 40%));
+      --fx-reflection: linear-gradient(to bottom,
+        #ffffff63, #ffffff14 12%, transparent 27%, transparent 78%, #ffffff3b);
+      --fx-highlight: #ffffffe0;
+      --fx-diffuse: #ffffff99;
+      --fx-outline: #15202c24;
+      --fx-bevel: inset 0 0.5px var(--fx-highlight), inset 0 -0.5px var(--fx-diffuse);
+      --fx-rim: var(--fx-bevel), 0 0 0 0.5px var(--fx-outline), 0 2px 4px -2px #00000024;
+      --fx-group-rim: var(--fx-bevel), 0 0.5px #00000030, 0 3px 3px -3px #00000030;
+      --fx-tab-rim: inset 0 0.5px var(--fx-diffuse), 0 1px 2px #0000001f;
+      @media (prefers-color-scheme: dark) {
+        --fx-reflection: linear-gradient(#ffffff0d, transparent 42%, #00000008);
+        --fx-rim: inset 0 0.5px #ffffff34, 0 0 0 0.5px #0005;
+        --fx-group-rim: inset 0 0.5px #ffffff2b, 0 0.5px #0005;
+        --fx-tab-rim: inset 0 0 0 1px #ffffff45, inset 0 1px #ffffff24,
+                      0 1px 3px #0005;
+      }
+      --fx-spring: linear(0, .22 10%, .68 25%, .96 42%, 1.035 56%, 1.012 75%, 1);
+
+      /* Keep Firefox's preview timing, thumbnail visibility, notes and
+         container indicators. A text-only preview uses the same frame. */
+      & #tab-preview-panel {
+        --panel-width: 292px !important;
+        --panel-border-radius: 18px !important;
+        --panel-background-color: light-dark(#fbfbfc, #29292c);
+        --panel-border-color: light-dark(#00000020, #ffffff29);
+        & .tab-preview-content-main {
+          gap: 10px !important;
+          padding: 10px 6px 6px !important;
+        }
+        & .tab-preview-thumbnail-container > canvas {
+          border-radius: 11px !important;
+          border-color: light-dark(#00000018, #ffffff21) !important;
+        }
+        & .tab-preview-text-container {
+          margin-inline: 4px !important;
+        }
+        & .tab-preview-title {
+          font-size: 1.1em !important;
+          font-weight: 600 !important;
+          line-height: 1.3;
+        }
+        & .tab-preview-uri {
+          margin-block-start: 3px;
+          color: light-dark(#535761, #bfc1c8) !important;
+        }
+      }
+
+      /* Retain the macOS material and native popup shadow. Leave permission
+         prompts, site information, extension content and system menus alone. */
+      & :is(#appMenu-popup, #unified-extensions-panel, #downloadsPanel, #widget-overflow) {
+        --panel-border-radius: 18px;
+        --panel-menuitem-border-radius: 11px;
+        --panel-menuitem-margin-inline: 7px;
+        --panel-menuitem-margin: 0 var(--panel-menuitem-margin-inline);
+        --panel-background-color: light-dark(#fafafae8, #28282bed);
+        --panel-border-color: light-dark(#00000020, #ffffff29);
+        &::part(content) {
+          background-image: linear-gradient(light-dark(#ffffff80, #ffffff0a), transparent 56px) !important;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          & .subviewbutton:not([disabled]) {
+            transition: background-color 100ms ease-out;
+          }
+        }
+      }
+
+      @media -moz-pref("browser.tabs.allow_transparent_browser") {
+        /* Only the opt-in glass mode needs a fallback for unpainted pages.
+           Limit it to tab content, leaving sidebars and other browsers alone. */
+        & #tabbrowser-tabpanels .browserContainer:has(> .browserStack > browser[type="content"][transparent="true"]) {
+          background-color: #757474 !important;
+        }
+
+        /* Fade only the surface behind the page. A quick Back can skip the
+           loading state, so never animate from the grey website fallback. */
+        & #browser {
+          background-color: light-dark(#eeeff1, #202022) !important;
+          @media (prefers-reduced-motion: no-preference) {
+            transition: background-color 180ms ease-out !important;
+          }
+        }
+
+        /* Bridge the gap between releasing Back and Firefox updating the
+           address, or between losing the Home icon and the first web paint.
+           Hold only the backing. Never delay a page or a toolbar control. */
+        @media (prefers-reduced-motion: no-preference) {
+          &:where(
+            :has(.tabbrowser-tab[selected][visuallyselected][busy]:not([image])),
+            :has(#back-button:hover:not(:active, [disabled], [open]))
+          ):has(
+            #identity-box[pageproxystate="valid"]:not(.localResource)
+          ):has(#tabbrowser-tabpanels:not([splitview], [pendingpaint])) {
+            & #browser .deck-selected .browserContainer:has(> .browserStack > browser[primary="true"][transparent="true"]) {
+              transition: background-color 0s 50ms !important;
+            }
+          }
+        }
+
+        /* On Back the compositor can drop the old page before the address
+           changes. Prepare the solid backing on press. History navigation
+           can also enable Stop before the selected tab reports busy. */
+        &:where(
+          :has(#identity-box[pageproxystate="valid"]:not(.localResource)):is(
+            :has(#back-button:active:hover:not([disabled], [open])),
+            :has(#stop-button:not([disabled])):has(.tabbrowser-tab[selected][visuallyselected]:not([busy]))
+          ),
+          :has(.tabbrowser-tab[selected][visuallyselected][busy][image="chrome://branding/content/icon32.png"]),
+          :has(#identity-box.localResource[pageproxystate="invalid"]):has(
+            #urlbar:not([focused], [usertyping]) #urlbar-input:placeholder-shown
+          )
+        ):has(#tabbrowser-tabpanels:not([splitview], [pendingpaint])) {
+          & #browser .deck-selected .browserContainer:has(> .browserStack > browser[primary="true"][transparent="true"]) {
+            background-color: light-dark(#eeeff1, #202022) !important;
+          }
+        }
+      }
+
+      /* Toolbar CSS sees the tab title, not the host or the site's theme.
+         Use YouTube's title convention only for cosmetic colors. */
+      @media (prefers-color-scheme: dark) {
+        &:not([lwtheme]):has(#identity-box.verifiedDomain):has(#tabbrowser-tabpanels:not([splitview], [pendingpaint])):has(
+          .tabbrowser-tab[selected][visuallyselected]:is(
+            [label="YouTube"], [label$=" - YouTube"], [label^="("][label$=") YouTube"]
+          )
+        ) {
+          --fx-background: #0f0f0f;
+          --fx-toolbar-shadow: none;
+          --fx-tab-strip: #1c1c1c;
+          --fx-selected-tab: #383838;
+          --fx-surface: #222;
+          /* Keep Firefox's separator geometry with and without the sidebar. */
+          & #navigator-toolbox:not(.fullscreen-floating-toolbox) {
+            border-bottom-color: var(--fx-background) !important;
+          }
+          & #tabbrowser-tabpanels > .deck-selected:not(.split-view-panel) {
+            --chrome-content-separator-color: var(--fx-background);
+          }
+        }
+      }
+
+      /* Firefox sets these variables only in the window sampled by the
+         optional add-on. Keep the layout and native warning UI intact. */
+      &[theme-effective-id="adaptive@firefoxtint.local"] {
+        --fx-background: var(--toolbar-background-color);
+        --fx-toolbar-shadow: none;
+        --fx-ink: var(--toolbar-text-color);
+        --fx-surface: var(--toolbar-field-background-color);
+        --fx-tab-strip: var(--fx-surface);
+        --fx-hover: var(--fx-selected-tab);
+        --fx-selected-tab: var(--tab-background-color-selected);
+        --fx-reflection: none;
+        --fx-group-rim: 0 0 0 0.5px #0003;
+        --fx-rim: var(--fx-group-rim);
+        --fx-tab-rim: inset 0 0 0 0.5px color-mix(in srgb, var(--fx-ink) 25%, transparent);
+
+        & #TabsToolbar .tab-label-container {
+          --opacity-deemphasized-strong: 1;
+        }
+        & #tabbrowser-tabpanels > .deck-selected:not(.split-view-panel) {
+          --chrome-content-separator-color: var(--fx-background);
+        }
+      }
+
+      /* Only a settled Home or New Tab gets glass. Search terms can replace
+         the URL, so never infer Home from the address text or a domain. */
+      &:has(#identity-box.localResource[pageproxystate="invalid"]):has(
+        .tabbrowser-tab[selected][visuallyselected][image="chrome://branding/content/icon32.png"]:not([busy])
+      ):has(#tabbrowser-tabpanels:not([splitview], [pendingpaint])) {
+        --fx-background: var(--fx-glass);
+        --fx-tab-strip: rgb(113 113 113 / 40%);
+        --fx-selected-tab: rgb(104 104 104 / 68%);
+
+        /* The toolbar works independently of transparent page rendering. */
+        @media -moz-pref("browser.tabs.allow_transparent_browser") {
+          & #browser {
+            background-color: transparent !important;
+          }
+        }
+      }
+
+      /* Let the local Home surface follow the toolbar until the address
+         changes. The new document gets its opaque backing immediately. */
+      @media -moz-pref("browser.tabs.allow_transparent_browser") {
+        &:has(#identity-box.localResource[pageproxystate="invalid"]):has(
+          .tabbrowser-tab[selected][visuallyselected][image="chrome://branding/content/icon32.png"]
+        ):has(#tabbrowser-tabpanels:not([splitview], [pendingpaint])) {
+          & #browser .deck-selected .browserContainer:has(> .browserStack > browser[primary="true"][transparent="true"]) {
+            background-color: transparent !important;
+          }
+        }
+      }
+
+      & #sidebar-container:not([sidebar-launcher-expanded]) {
+        background-color: var(--fx-glass) !important;
+      }
+
+      /* A moving quarter-width segment signals activity, not a percentage.
+         Keep it above the separator without changing any control's size. */
+      &:has(.tabbrowser-tab[selected][visuallyselected][busy]) #navigator-toolbox:not(.fullscreen-floating-toolbox)::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        z-index: 3;
+        inset-block-end: 0;
+        left: 0;
+        width: 25%;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, transparent, light-dark(#0064db, #60baff) 20% 80%, transparent);
+        @media (prefers-reduced-motion: no-preference) {
+          transform: scaleX(0);
+          animation: fx-tint-loading 1.3s ease-in-out 140ms infinite alternate;
+        }
+      }
+
+      & #navigator-toolbox:not(.fullscreen-floating-toolbox) {
+        position: relative !important;
+        background-color: var(--fx-background) !important;
+        /* Leave room for the loading line below the last visible row.
+           Firefox normally paints the page over the toolbox shadow. */
+        padding-block-end: 2px;
+        --browser-area-z-index-toolbox: calc(var(--browser-area-z-index-tabbox) + 1);
+        box-shadow: var(--fx-toolbar-shadow);
+        @media (prefers-reduced-motion: no-preference) {
+          &:not([fullscreenShouldAnimate]),
+          & #tabbrowser-tabs[orient="horizontal"]::before {
+            transition: background-color 180ms ease-out !important;
+          }
+          /* Animate the painted part of both tabs, leaving Firefox's tab
+             width, closing and drag animations in charge of the layout. */
+          & #tabbrowser-tabs[orient="horizontal"]:not([movingtab]) .tab-background:not([multiselected]) {
+            transition: background-color 130ms ease-out, box-shadow 130ms ease-out !important;
+          }
+        }
+        & #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab {
+          /* Adaptive palettes already have a contrast-checked hover surface. */
+          --tab-background-color-hover: var(--fx-hover, color-mix(in srgb, light-dark(black, white) 8%, transparent));
+          /* A quiet inset around the pinned favicon. Firefox still owns its
+             width, drag target, activity indicator and audio overlay. */
+          &[pinned] .tab-background:not([selected], [multiselected]) {
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent);
+          }
+        }
+        & #TabsToolbar #alltabs-button {
+          display: none !important;
+        }
+        @media (prefers-color-scheme: dark) {
+          & :is(#nav-bar, #TabsToolbar, #PersonalToolbar) {
+            color: var(--fx-ink, #ececec) !important;
+          }
+          /* Firefox dims the container separately from the title color. */
+          & #TabsToolbar .tab-label-container {
+            --opacity-deemphasized-strong: 1;
+          }
+          & #TabsToolbar .tab-label {
+            color: var(--fx-ink, #fff) !important;
+          }
+          /* One continuous strip behind the tabs, with a distinct selected tab.
+             Keep its paint separate from Firefox's drag and scroll geometry. */
+          & #tabbrowser-tabs[orient="horizontal"] {
+            position: relative;
+            isolation: isolate;
+            &::before {
+              content: "";
+              position: absolute;
+              inset: 0;
+              margin-block: auto;
+              height: calc(var(--tab-min-height) + 4px);
+              border-radius: 999px;
+              background-color: var(--fx-tab-strip);
+              pointer-events: none;
+              z-index: -1;
+            }
+            & .tab-background[selected]:not([multiselected]) {
+              background-color: var(--fx-selected-tab) !important;
+              box-shadow: var(--fx-tab-rim) !important;
+            }
+          }
+        }
+        & > :is(#TabsToolbar, #nav-bar, #PersonalToolbar) {
+          background-color: transparent !important;
+        }
+
+        /* Firefox sets this flag after checking bookmarks and other widgets.
+           Leave a populated toolbar and Customize Toolbar untouched. */
+        & #PersonalToolbar[initialized]:has(> #personal-toolbar-empty:not([hidden])) {
+          max-height: 0 !important;
+          min-height: 0 !important;
+          visibility: collapse !important;
+        }
+
+        & #nav-bar {
+          min-height: var(--fx-toolbar-height) !important;
+          padding-inline: 6px !important;
+          border: none !important;
+          box-shadow: none !important;
+        }
+
+        & #nav-bar-customization-target {
+          align-items: center !important;
+        }
+
+        /* A continuous edge across adjacent controls. Dim disabled symbols
+           independently so going back and forward never splits a capsule. */
+        & :is(#sidebar-button, #back-button, #forward-button, #PanelUI-menu-button,
+              #new-tab-button, #unified-extensions-button) {
+          --toolbarbutton-opacity-disabled: 1;
+          &:is([disabled], :-moz-window-inactive) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+            fill-opacity: .46 !important;
+          }
+        }
+
+        /* Keep the reflection uniform across each group of controls. */
+        & :is(#sidebar-button, #back-button, #forward-button, #PanelUI-menu-button,
+              #unified-extensions-button, #stop-reload-button) {
+          background-color: var(--fx-surface) !important;
+          background-image: var(--fx-reflection) !important;
+          box-shadow: var(--fx-group-rim) !important;
+          border-radius: 20px !important;
+          height: 36px !important;
+          align-self: center !important;
+        }
+        & #sidebar-button {
+          margin-inline-end: 8px !important;
+          box-shadow: var(--fx-rim) !important;
+        }
+        /* Compact VPN control. Firefox stacks its own status images on top
+           of the resting icon. Keep the leading symbol of each 48px image
+           at its native size and omit the redundant VPN lettering. */
+        & #nav-bar-customization-target > #ipprotection-button:not([overflowedItem="true"]) {
+          & .ipprotection-icon-stack > .toolbarbutton-icon {
+            list-style-image: none !important;
+            background-color: currentColor !important;
+            mask: url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%20width=%2216%22%20height=%2216%22%20fill=%22none%22%3E%3Cpath%20stroke=%22black%22%20stroke-width=%221.45%22%20stroke-linejoin=%22round%22%20d=%22M8%201.1%2014%203.4v4c0%203.4-2.5%206-6%207.5-3.5-1.5-6-4.1-6-7.5v-4Z%22/%3E%3Cpath%20fill=%22black%22%20d=%22M7.25%208.4a1.75%201.75%200%201%201%201.5%200V10a.75.75%200%200%201-1.5%200Z%22/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+          }
+          & .ipprotection-icon-stack > :is(.toolbarbutton-icon, .ipprotection-icon-layer) {
+            width: 16px !important;
+            height: 16px !important;
+            object-fit: none;
+            object-position: left center;
+          }
+        }
+
+        /* Firefox mirrors these directional icons for right-to-left UI. */
+        & #back-button {
+          list-style-image: url("chrome://global/skin/icons/arrow-left.svg") !important;
+        }
+        & #forward-button {
+          list-style-image: url("chrome://global/skin/icons/arrow-right.svg") !important;
+        }
+        & #back-button + #forward-button {
+          /* Paint the divider inside the capsule without moving either hit area. */
+          --fx-divider: light-dark(#16161b30, #ffffff38);
+          background-image: linear-gradient(var(--fx-divider), var(--fx-divider)),
+                            var(--fx-reflection) !important;
+          background-size: 1px 20px, auto !important;
+          background-repeat: no-repeat !important;
+          background-position: left center, center !important;
+          &:dir(rtl) {
+            background-position: right center, center !important;
+          }
+        }
+        & #back-button:has(+ #forward-button),
+        & #forward-button:has(+ #stop-reload-button),
+        & #nav-bar:not([overflowing]) #nav-bar-customization-target > #unified-extensions-button:last-child {
+          border-start-end-radius: 0 !important;
+          border-end-end-radius: 0 !important;
+        }
+        & #back-button + #forward-button,
+        & #forward-button + #stop-reload-button,
+        & #nav-bar:has(#nav-bar-customization-target > #unified-extensions-button:last-child):not([overflowing])
+          #PanelUI-menu-button {
+          border-start-start-radius: 0 !important;
+          border-end-start-radius: 0 !important;
+        }
+        & #stop-reload-button > toolbarbutton {
+          align-self: center !important;
+        }
+
+        /* Keep downloads, extensions, permissions and site warnings accessible. */
+        & #fxa-toolbar-menu-button:not([open]),
+        & #home-button,
+        & #firefox-view-button,
+        & #smartwindow-group-tabs-button,
+        & #ai-window-toggle,
+        & #share-button {
+          display: none !important;
+        }
+
+        /* Reserve the star slot so revealing it on hover cannot shift a
+           centered address. Firefox still controls when the button exists. */
+        & #urlbar:not(:hover, [focused]) #star-button-box:not(:has(#star-button[starred])) {
+          visibility: hidden !important;
+        }
+
+        /* The suggestions popover joins two backgrounds at a clipped seam.
+           Only extend the closed field, keeping its native focus outline. */
+        & #urlbar:not([open], [popover-open], :root[remotecontrol] *) {
+          --fx-field-rim: var(--fx-rim), inset 0 1px 3px #0000000a;
+          --urlbar-background-border-radius: 999px !important;
+          @media (prefers-color-scheme: dark) {
+            --urlbar-background-color: var(--fx-surface) !important;
+          }
+          & > .urlbar-background {
+            inset-block: min(0px, (var(--urlbar-height) - 36px) / 2) !important;
+            background-image: var(--fx-reflection);
+            box-shadow: var(--fx-field-rim) !important;
+            @media (prefers-reduced-motion: no-preference) {
+              transition: background-color 140ms ease-out, box-shadow 140ms ease-out;
+            }
+          }
+          /* Keep Firefox's focus border immediate. Fade only the halo. */
+          &[focused]:not([suppress-focus-border]) > .urlbar-background {
+            box-shadow: var(--fx-field-rim), 0 0 0 3px color-mix(in srgb, AccentColor 18%, transparent) !important;
+          }
+          &:not([focused]) {
+            --urlbar-background-color: var(--fx-surface) !important;
+            --urlbar-background-border: none !important;
+            &:hover {
+              --urlbar-background-color: var(--fx-hover, color-mix(in srgb, var(--fx-surface), white 4%)) !important;
+            }
+          }
+        }
+        & #urlbar:not(:root[remotecontrol] *) .urlbarView-row {
+          --urlbarview-row-border-radius: 14px !important;
+        }
+        /* Center only Firefox-formatted addresses that fit. Keep the actual
+           field and Firefox's own domain emphasis, overflow and editing. */
+        & #urlbar[pageproxystate="valid"][domaindir="ltr"]:dir(ltr):not(
+          [focused], [usertyping], [open], [popover-open], [searchmode], [textoverflow]
+        ):has(#identity-box.verifiedDomain:not(.mixedActiveBlocked, .certUserOverridden)) #urlbar-input:dir(ltr) {
+          text-align: center !important;
+        }
+
+        /* Return the search engine picker on focus or in search mode. */
+        & #urlbar:not([focused], [open], [popover-open], [searchmode]) {
+          &:has(#urlbar-input:placeholder-shown) .searchmode-switcher {
+            display: none !important;
+          }
+          & #urlbar-input:placeholder-shown {
+            text-align: center !important;
+          }
+        }
+
+        /* Only animate the painted surfaces. Input, popup and button hit
+           testing stay in Firefox's native coordinate system. */
+        @media (prefers-reduced-motion: no-preference) {
+          & :is(#sidebar-button, #back-button, #forward-button, #reload-button,
+                #stop-button, #PanelUI-menu-button, #new-tab-button) > .toolbarbutton-icon {
+            transition: scale 240ms var(--fx-spring) !important;
+          }
+          & :is(#sidebar-button, #back-button, #forward-button, #reload-button,
+                #stop-button, #PanelUI-menu-button, #new-tab-button):not([disabled]):active > .toolbarbutton-icon {
+            scale: .91;
+          }
+        }
+      }
+
+      /* Balance the flexible spaces on each side of the address. The
+         window controls share the navigation row only from 650px up. */
+      @media (not -moz-pref("sidebar.verticalTabs")) {
+        & #navigator-toolbox:not([tabs-hidden], .fullscreen-floating-toolbox) {
+          & #nav-bar {
+            --fx-button: calc(16px + 2 * (var(--toolbarbutton-padding-inner) + var(--toolbarbutton-padding-outer)));
+            --fx-sidebar: calc(var(--fx-button) + 8px);
+            --fx-url-width: 100vw;
+            --fx-offset: calc(var(--fx-window-controls, 0px) + var(--fx-button) + var(--fx-sidebar-offset, 0px)
+                              + var(--fx-vpn-offset, 0px) + var(--fx-extension-start, 0px) - var(--fx-extension-end, 0px)
+                              + var(--fx-download-offset, 0px) - var(--fx-new-tab-space, 0px));
+          }
+          & #nav-bar:has(#sidebar-button ~ #urlbar-container) {
+            --fx-sidebar-offset: var(--fx-sidebar);
+          }
+          & #nav-bar:has(#urlbar-container ~ #sidebar-button) {
+            --fx-sidebar-offset: calc(-1 * var(--fx-sidebar));
+          }
+          /* If both widgets precede the field, allow for Downloads even
+             while hidden so showing it doesn't resize the address bar. */
+          & #nav-bar:has(#sidebar-button ~ #urlbar-container):has(#downloads-button ~ #urlbar-container) {
+            --fx-reserved-width: calc(512px + 2 * var(--fx-button));
+          }
+          & #nav-bar[downloadsbuttonshown]:has(#downloads-button ~ #urlbar-container) {
+            --fx-download-offset: var(--fx-button);
+          }
+          & #nav-bar[downloadsbuttonshown]:has(#urlbar-container ~ #downloads-button) {
+            --fx-download-offset: calc(-1 * var(--fx-button));
+          }
+          & #nav-bar:has(#ipprotection-button:not([hidden]) ~ #urlbar-container) {
+            --fx-vpn-offset: var(--fx-button);
+          }
+          & #nav-bar:has(#urlbar-container ~ #ipprotection-button:not([hidden])) {
+            --fx-vpn-offset: calc(-1 * var(--fx-button));
+          }
+          & #nav-bar:has(.webextension-browser-action:not([hidden]) ~ #urlbar-container) {
+            --fx-extension-start: var(--fx-button);
+          }
+          & #nav-bar:has(#urlbar-container ~ .webextension-browser-action:not([hidden])) {
+            --fx-extension-end: var(--fx-button);
+          }
+          & #nav-bar toolbarspring {
+            max-width: none !important;
+          }
+          & #nav-bar toolbarspring:not(#vertical-spacer):has(~ #urlbar-container ~ toolbarspring) {
+            flex-basis: max(0px, -1 * var(--fx-offset)) !important;
+          }
+          & #nav-bar toolbarspring:not(#vertical-spacer) ~ #urlbar-container:has(~ toolbarspring) {
+            /* Five standard buttons plus gaps and custom controls. Add
+               the imbalance to reserve equal space on the two sides. */
+            --fx-sides: calc(34px + 5 * var(--fx-button) + var(--fx-window-controls, 0px)
+                             + var(--fx-new-tab-space, 0px) + abs(var(--fx-sidebar-offset, 0px))
+                             + abs(var(--fx-vpn-offset, 0px)) + abs(var(--fx-download-offset, 0px))
+                             + var(--fx-extension-start, 0px) + var(--fx-extension-end, 0px)
+                             + abs(var(--fx-offset)));
+            flex: 0 1 clamp(192px, min(var(--fx-url-width), 100vw - var(--fx-sides)), 872px) !important;
+            min-width: min(192px, var(--urlbar-container-min-width)) !important;
+            & ~ toolbarspring {
+              flex-basis: max(0px, var(--fx-offset)) !important;
+            }
+          }
+        }
+      }
+
+      /* In a narrow window the row stays visible. Use the fixed toolbar
+         button instead of the one that follows the last tab. */
+      @media (width < 650px) and (not -moz-pref("sidebar.verticalTabs")) {
+        & #TabsToolbar:has(#TabsToolbar-customization-target > #new-tab-button) {
+          & #tabs-newtab-button {
+            display: none !important;
+          }
+          & #new-tab-button {
+            display: flex !important;
+          }
+        }
+      }
+
+      /* Move the native window controls with the title bar. Vertical tabs
+         already live outside the toolbox and keep their own New Tab button. */
+      @media (min-width: 650px) and (not -moz-pref("sidebar.verticalTabs")) {
+        & #navigator-toolbox:not([tabs-hidden], .fullscreen-floating-toolbox) {
+          & #nav-bar {
+            /* The 66px titlebar group plus its 14px trailing margin.
+               Inline toolbar padding is already present on both sides. */
+            --fx-window-controls: 80px;
+            --fx-url-width: max(240px, min(41.8vw, 100vw - var(--fx-reserved-width, 500px)));
+            order: -1 !important;
+            -moz-window-dragging: drag;
+          }
+          & #nav-bar > .titlebar-buttonbox-container {
+            display: flex !important;
+            margin-inline-end: 14px !important;
+          }
+          & #TabsToolbar > :is(.titlebar-buttonbox-container, .titlebar-spacer) {
+            display: none !important;
+          }
+          & #TabsToolbar {
+            padding-inline: 6px !important;
+          }
+          /* The default spacer before the hidden tab search button otherwise
+             leaves a gap at the end of the dark strip. */
+          @media (prefers-color-scheme: dark) {
+            & #TabsToolbar-customization-target > #new-tab-button + toolbarspring:has(+ #alltabs-button) {
+              display: none !important;
+            }
+          }
+          /* Firefox animates max-width to finish opening and closing tabs.
+             Supply its expanded size without overriding the closing state. */
+          & #tabbrowser-tabs[orient="horizontal"] {
+            --tab-max-width: 50vw !important;
+            @media (prefers-color-scheme: light) {
+              & .tabbrowser-tab:not([selected], [multiselected], :hover) .tab-label {
+                color: var(--fx-ink, black);
+              }
+            }
+          }
+          & .tab-background[selected] {
+            background-image: var(--fx-reflection);
+            border-radius: 18px !important;
+            box-shadow: var(--fx-tab-rim) !important;
+          }
+
+          /* Reuse Firefox's toolbar button even when the strip has room for
+             its alternate in-row button. Keep the menu and + in fixed slots. */
+          &:has(#TabsToolbar-customization-target > #new-tab-button) {
+            & #nav-bar {
+              --fx-new-tab-space: 38px;
+              padding-inline-end: calc(6px + var(--fx-new-tab-space)) !important;
+            }
+            & #PanelUI-menu-button {
+              border-start-end-radius: 0 !important;
+              border-end-end-radius: 0 !important;
+            }
+            & #tabs-newtab-button {
+              display: none !important;
+            }
+            & #new-tab-button {
+              position: absolute !important;
+              inset-block-start: calc((var(--fx-toolbar-height) - 36px) / 2);
+              inset-inline-end: 8px;
+              z-index: 2;
+              width: 36px !important;
+              display: flex !important;
+              height: 36px !important;
+              margin: 0 !important;
+              align-self: center !important;
+              background-color: var(--fx-surface) !important;
+              background-image: var(--fx-reflection) !important;
+              box-shadow: var(--fx-group-rim) !important;
+              border-radius: 20px !important;
+              border-start-start-radius: 0 !important;
+              border-end-start-radius: 0 !important;
+            }
+          }
+
+          /* Collapse only a solitary tab without status or custom controls. */
+          &:has(#TabsToolbar #new-tab-button):has(.tabbrowser-tab[selected]):not(
+            :has(.tabbrowser-tab:is(:not([selected]), [pinned], [soundplaying], [muted], [sharing],
+                                     [activemedia-blocked], [pictureinpicture], [tab-note]),
+                 tab-group, tab-split-view-wrapper,
+                 #TabsToolbar-customization-target > :not(#tabbrowser-tabs, #new-tab-button,
+                   toolbarspring, #alltabs-button, #smartwindow-group-tabs-button,
+                   #ai-window-toggle, #firefox-view-button))
+          ) {
+            & #TabsToolbar {
+              min-height: 0 !important;
+              height: 0 !important;
+            }
+            & #TabsToolbar-customization-target > :not(#new-tab-button) {
+              display: none !important;
+            }
+          }
+        }
+      }
+    }
+  }
+}

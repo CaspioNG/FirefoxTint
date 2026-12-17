@@ -1,0 +1,14 @@
+# Publish only theme files and documentation. Keep local experiments and profile data private.
+/*
+!/.gitignore
+!/README.md
+!/user.js
+!/chrome/
+/chrome/*
+!/chrome/userChrome.css
+!/chrome/userContent.css
+!/docs/
+/docs/*
+!/docs/setup.md
+!/docs/dark.png
+!/docs/light.png
