@@ -10,6 +10,8 @@
 !/docs/
 /docs/*
 !/docs/setup.md
+!/docs/windows.md
+!/docs/windows.webp
 !/docs/dark.webp
 !/docs/light.webp
 !/docs/web.webp

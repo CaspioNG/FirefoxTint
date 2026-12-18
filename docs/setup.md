@@ -36,6 +36,7 @@ If `chrome` exists, copy only the two CSS files after backing up the originals. 
 - **No change?** Check the folder layout, enable **System theme — auto** and restart Firefox. Try a regular window. Tint respects Reduce Transparency and Increase Contrast.
 - **Missing tab row?** Open a second tab. Use horizontal tabs for the layout shown.
 - **No Favorites?** Enable Shortcuts on New Tab and add a shortcut.
+- **Toolbar color looks off?** Tint uses tab titles to choose colors for Kick, Twitch, Gmail, X, GitHub and YouTube. Renamed tabs, custom site themes and signed-in pages can look different.
 
 ## Update or remove
 

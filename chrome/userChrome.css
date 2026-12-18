@@ -1,8 +1,9 @@
-/* Firefox Tint · macOS */
+/* Firefox Tint · macOS and Windows */
 @-moz-document url("chrome://browser/content/browser.xhtml") {
-  @media (-moz-platform: macos) and -moz-pref("browser.theme.native-theme") and
-         (prefers-reduced-transparency: no-preference) and
-         (forced-colors: none) and (prefers-contrast: no-preference) {
+  @media (forced-colors: none) and (prefers-contrast: no-preference) and
+         ((-moz-platform: windows) or
+          ((-moz-platform: macos) and -moz-pref("browser.theme.native-theme") and
+           (prefers-reduced-transparency: no-preference))) {
     @media (prefers-reduced-motion: no-preference) {
       @keyframes fx-tint-loading {
         from { transform: translateX(0); }
@@ -38,6 +39,23 @@
       --fx-tab-strip: #303033;
       --fx-selected-tab: #434346;
       --fx-glass: light-dark(#ffffff0d, rgb(12 12 12 / 15%));
+      @media (-moz-platform: windows) {
+        /* Edit this percentage and restart. 0% reveals the native backdrop,
+           100% is solid. Text, buttons and website colors stay independent. */
+        --fx-windows-opacity: 72%;
+        --fx-glass: light-dark(#eeeff1, #212121);
+        @media (-moz-windows-mica) and (prefers-reduced-transparency: no-preference) {
+          --fx-glass: light-dark(rgb(238 239 241 / var(--fx-windows-opacity)),
+                                 rgb(33 33 33 / var(--fx-windows-opacity)));
+        }
+        /* Windows caption colors can follow an unrelated system accent. */
+        & #navigator-toolbox {
+          background-image: none !important;
+        }
+        & :is(#toolbar-menubar, #nav-bar, #TabsToolbar, #PersonalToolbar) {
+          color: var(--fx-ink, light-dark(#151515, #ececec)) !important;
+        }
+      }
       --fx-surface: light-dark(#ffffff5c, rgb(98 98 98 / 40%));
       --fx-reflection: linear-gradient(to bottom,
         #ffffff63, #ffffff14 12%, transparent 27%, transparent 78%, #ffffff3b);
@@ -86,7 +104,7 @@
         }
       }
 
-      /* Retain the macOS material and native popup shadow. Leave permission
+      /* Retain the native popup shadow. Leave permission
          prompts, site information, extension content and system menus alone. */
       & :is(#appMenu-popup, #unified-extensions-panel, #downloadsPanel, #widget-overflow) {
         --panel-border-radius: 18px;
@@ -95,6 +113,9 @@
         --panel-menuitem-margin: 0 var(--panel-menuitem-margin-inline);
         --panel-background-color: light-dark(#fafafae8, #28282bed);
         --panel-border-color: light-dark(#00000020, #ffffff29);
+        @media (-moz-platform: windows) and (prefers-reduced-transparency: reduce) {
+          --panel-background-color: light-dark(#fafafa, #28282b);
+        }
         &::part(content) {
           background-image: linear-gradient(light-dark(#ffffff80, #ffffff0a), transparent 56px) !important;
         }
@@ -105,7 +126,7 @@
         }
       }
 
-      @media -moz-pref("browser.tabs.allow_transparent_browser") {
+      @media (-moz-platform: macos) and -moz-pref("browser.tabs.allow_transparent_browser") {
         /* Only the opt-in glass mode needs a fallback for unpainted pages.
            Limit it to tab content, leaving sidebars and other browsers alone. */
         & #tabbrowser-tabpanels .browserContainer:has(> .browserStack > browser[type="content"][transparent="true"]) {
@@ -156,8 +177,121 @@
         }
       }
 
-      /* Toolbar CSS sees the tab title, not the host or the site's theme.
-         Use YouTube's title convention only for cosmetic colors. */
+      /* The optional transparent-browser preference affects every tab.
+         Give unpainted websites a solid backing even with a clear backdrop. */
+      @media (-moz-platform: windows) and -moz-pref("browser.tabs.allow_transparent_browser") {
+        & #tabbrowser-tabpanels .browserContainer:has(> .browserStack > browser[type="content"][transparent="true"]) {
+          background-color: #757474 !important;
+        }
+      }
+
+      /* Firefox exposes the selected title to CSS, not the hostname or live
+         page colors. These presets are cosmetic and never style security UI. */
+      &:not([lwtheme]):has(#identity-box.verifiedDomain):has(#tabbrowser-tabpanels:not([splitview], [pendingpaint])) {
+        /* Preserve Firefox's native divider on pages without a preset. */
+        --fx-native-edge: var(--chrome-content-separator-color);
+        & #navigator-toolbox:not(.fullscreen-floating-toolbox) {
+          border-bottom-color: var(--fx-site-edge, var(--fx-native-edge)) !important;
+          @media -moz-pref("sidebar.revamp") {
+            border-bottom-color: var(--fx-site-edge, var(--toolbar-background-color)) !important;
+          }
+        }
+        & #tabbrowser-tabpanels > .deck-selected:not(.split-view-panel) {
+          --chrome-content-separator-color: var(--fx-site-edge, var(--fx-native-edge));
+        }
+
+        &:has(.tabbrowser-tab[selected][visuallyselected]:is(
+          [label="Twitch"], [label$=" - Twitch"], [label^="("][label$=") Twitch"]
+        )) {
+          --fx-background: light-dark(#fff, #18181b);
+          --fx-site-edge: var(--fx-background);
+          --fx-toolbar-shadow: none;
+          --fx-surface: light-dark(#efeff1, #2b2b2e);
+          --fx-tab-strip: #242427;
+          --fx-selected-tab: #404043;
+        }
+
+        &:has(.tabbrowser-tab[selected][visuallyselected]:is(
+          [label="Gmail"], [label$=" - Gmail"]
+        )) {
+          --fx-background: light-dark(#f6f8fc, #202124);
+          --fx-site-edge: var(--fx-background);
+          --fx-toolbar-shadow: none;
+          --fx-surface: light-dark(#e9eef6, #333437);
+          --fx-tab-strip: #2c2d30;
+          --fx-selected-tab: #47484b;
+          &:has(.tabbrowser-tab[selected][visuallyselected][label="Gmail"]) {
+            --fx-background: light-dark(#f0f4f9, #1e1f20);
+          }
+        }
+
+        &:has(.tabbrowser-tab[selected][visuallyselected][label$=" / X"]) {
+          --fx-background: light-dark(#fff, #000);
+          --fx-site-edge: var(--fx-background);
+          --fx-toolbar-shadow: none;
+          --fx-surface: light-dark(#eff3f4, #16181c);
+          --fx-tab-strip: #101214;
+          --fx-selected-tab: #2f3336;
+        }
+
+        &:has(.tabbrowser-tab[selected][visuallyselected]:is(
+          [label="GitHub"], [label$=" · GitHub"], [label$=" - GitHub"]
+        )) {
+          --fx-background: light-dark(#f6f8fa, #010409);
+          --fx-site-edge: var(--fx-background);
+          --fx-toolbar-shadow: none;
+          --fx-surface: light-dark(#fff, #161b22);
+          --fx-tab-strip: #0d1117;
+          --fx-selected-tab: #30363d;
+          /* The public marketing page uses a white masthead in both modes. */
+          &:has(.tabbrowser-tab[selected][visuallyselected][label^="GitHub · "][label$=" · GitHub · GitHub"]) {
+            --fx-background: #fff;
+            --fx-surface: #f0f2f5;
+            --fx-tab-strip: #eaeef2;
+            --fx-selected-tab: #fff;
+            --fx-ink: #111;
+            & #navigator-toolbox {
+              color-scheme: light;
+              --tab-selected-color-scheme: light;
+              --tab-text-color-selected: var(--fx-ink);
+            }
+          }
+        }
+
+        /* KICK and GitHub's public page headers stay dark. Scope the
+           control colors to the toolbox so the page keeps its own scheme. */
+        &:has(.tabbrowser-tab[selected][visuallyselected]:is(
+          [label="KICK" i], [label$=" - KICK" i], [label$=" | KICK" i],
+          [label$=" - Watch Live on KICK" i], [label$=" - KICK Streaming" i],
+          [label$=" · GitHub"]:not([label$=" · GitHub · GitHub"])
+        )) {
+          --fx-background: #090b0f;
+          --fx-site-edge: var(--fx-background);
+          --fx-toolbar-shadow: none;
+          --fx-surface: #1c1e22;
+          --fx-tab-strip: #16181b;
+          --fx-selected-tab: #333539;
+          &:has(.tabbrowser-tab[selected][visuallyselected][label$=" · GitHub"]) {
+            --fx-background: #000;
+          }
+          @media (prefers-color-scheme: light) {
+            & #navigator-toolbox {
+              color-scheme: dark;
+              --tab-selected-color-scheme: dark;
+              --tab-text-color-selected: var(--fx-ink);
+              --toolbarbutton-icon-fill: var(--fx-ink);
+              --fx-ink: #fff;
+              --fx-reflection: linear-gradient(#ffffff0d, transparent 42%, #00000008);
+              --fx-group-rim: inset 0 0 0 1px #ffffff1a;
+              --fx-rim: var(--fx-group-rim);
+              & #TabsToolbar .tab-background[selected]:not([multiselected]) {
+                background-color: var(--fx-selected-tab) !important;
+              }
+            }
+          }
+        }
+      }
+
       @media (prefers-color-scheme: dark) {
         &:not([lwtheme]):has(#identity-box.verifiedDomain):has(#tabbrowser-tabpanels:not([splitview], [pendingpaint])):has(
           .tabbrowser-tab[selected][visuallyselected]:is(
@@ -212,16 +346,27 @@
         --fx-selected-tab: rgb(104 104 104 / 68%);
 
         /* The toolbar works independently of transparent page rendering. */
-        @media -moz-pref("browser.tabs.allow_transparent_browser") {
+        @media (-moz-platform: macos) and -moz-pref("browser.tabs.allow_transparent_browser") {
           & #browser {
             background-color: transparent !important;
+          }
+        }
+        /* On Windows paint the tint once behind the active Home page.
+           The document itself clears only with the same opt-in. */
+        @media (-moz-platform: windows) and -moz-pref("browser.tabs.allow_transparent_browser") and
+               (-moz-windows-mica) and (prefers-reduced-transparency: no-preference) {
+          & #browser {
+            background-color: transparent !important;
+            & .deck-selected .browserContainer:has(> .browserStack > browser[primary="true"][transparent="true"]) {
+              background-color: var(--fx-glass) !important;
+            }
           }
         }
       }
 
       /* Let the local Home surface follow the toolbar until the address
          changes. The new document gets its opaque backing immediately. */
-      @media -moz-pref("browser.tabs.allow_transparent_browser") {
+      @media (-moz-platform: macos) and -moz-pref("browser.tabs.allow_transparent_browser") {
         &:has(#identity-box.localResource[pageproxystate="invalid"]):has(
           .tabbrowser-tab[selected][visuallyselected][image="chrome://branding/content/icon32.png"]
         ):has(#tabbrowser-tabpanels:not([splitview], [pendingpaint])) {
@@ -301,10 +446,16 @@
           & #tabbrowser-tabs[orient="horizontal"] {
             position: relative;
             isolation: isolate;
+            /* Firefox holds tab widths steady for repeated close clicks.
+               End the paint at the trailing spacer without moving buttons. */
+            &:not([overflow], [movingtab]) #tabbrowser-arrowscrollbox-periphery {
+              anchor-name: --fx-tabs-end;
+            }
             &::before {
               content: "";
               position: absolute;
               inset: 0;
+              inset-inline-end: anchor(--fx-tabs-end start, 0px);
               margin-block: auto;
               height: calc(var(--tab-min-height) + 4px);
               border-radius: 999px;
@@ -335,6 +486,16 @@
           padding-inline: 6px !important;
           border: none !important;
           box-shadow: none !important;
+        }
+
+        /* Vertical tabs already put the window controls on the nav bar. */
+        @media (-moz-platform: windows) {
+          &[tabs-hidden] > #nav-bar {
+            padding-inline-end: 0 !important;
+            & > .titlebar-buttonbox-container {
+              margin-inline-start: 16px !important;
+            }
+          }
         }
 
         & #nav-bar-customization-target {
@@ -547,7 +708,7 @@
           & #nav-bar toolbarspring:not(#vertical-spacer) ~ #urlbar-container:has(~ toolbarspring) {
             /* Five standard buttons plus gaps and custom controls. Add
                the imbalance to reserve equal space on the two sides. */
-            --fx-sides: calc(34px + 5 * var(--fx-button) + var(--fx-window-controls, 0px)
+            --fx-sides: calc(34px + 5 * var(--fx-button) + abs(var(--fx-window-controls, 0px))
                              + var(--fx-new-tab-space, 0px) + abs(var(--fx-sidebar-offset, 0px))
                              + abs(var(--fx-vpn-offset, 0px)) + abs(var(--fx-download-offset, 0px))
                              + var(--fx-extension-start, 0px) + var(--fx-extension-end, 0px)
@@ -563,7 +724,9 @@
 
       /* In a narrow window the row stays visible. Use the fixed toolbar
          button instead of the one that follows the last tab. */
-      @media (width < 650px) and (not -moz-pref("sidebar.verticalTabs")) {
+      @media (not -moz-pref("sidebar.verticalTabs")) and
+             (((-moz-platform: macos) and (width < 650px)) or
+              ((-moz-platform: windows) and (width < 800px))) {
         & #TabsToolbar:has(#TabsToolbar-customization-target > #new-tab-button) {
           & #tabs-newtab-button {
             display: none !important;
@@ -576,19 +739,41 @@
 
       /* Move the native window controls with the title bar. Vertical tabs
          already live outside the toolbox and keep their own New Tab button. */
-      @media (min-width: 650px) and (not -moz-pref("sidebar.verticalTabs")) {
-        & #navigator-toolbox:not([tabs-hidden], .fullscreen-floating-toolbox) {
+      @media (not -moz-pref("sidebar.verticalTabs")) and
+             (((-moz-platform: macos) and (width >= 650px)) or
+              ((-moz-platform: windows) and (width >= 800px))) {
+        /* A visible menu bar (including Alt) owns its own window buttons. */
+        & #navigator-toolbox:not([tabs-hidden], .fullscreen-floating-toolbox,
+                                 :has(> #toolbar-menubar:not([inactive], [collapsed]))) {
+          @media (-moz-platform: macos) {
+            & #nav-bar {
+              /* Leading controls and their trailing margin. */
+              --fx-window-controls: 80px;
+            }
+            & #nav-bar > .titlebar-buttonbox-container {
+              margin-inline-end: 14px !important;
+            }
+          }
+          @media (-moz-platform: windows) {
+            /* Leave the native buttons flush with the window edge. Reserve
+               16px for dragging, including the usual 6px toolbar padding. */
+            --fx-end-controls: calc(var(--window-controls-size, 138px) + 10px);
+            & #nav-bar {
+              --fx-window-controls: calc(-1 * var(--fx-end-controls));
+              padding-inline-end: 0 !important;
+            }
+            & #nav-bar > .titlebar-buttonbox-container {
+              anchor-name: --fx-caption;
+              margin-inline-start: calc(16px + var(--fx-new-tab-space, 0px)) !important;
+            }
+          }
           & #nav-bar {
-            /* The 66px titlebar group plus its 14px trailing margin.
-               Inline toolbar padding is already present on both sides. */
-            --fx-window-controls: 80px;
             --fx-url-width: max(240px, min(41.8vw, 100vw - var(--fx-reserved-width, 500px)));
             order: -1 !important;
             -moz-window-dragging: drag;
           }
           & #nav-bar > .titlebar-buttonbox-container {
             display: flex !important;
-            margin-inline-end: 14px !important;
           }
           & #TabsToolbar > :is(.titlebar-buttonbox-container, .titlebar-spacer) {
             display: none !important;
@@ -624,7 +809,9 @@
           &:has(#TabsToolbar-customization-target > #new-tab-button) {
             & #nav-bar {
               --fx-new-tab-space: 38px;
-              padding-inline-end: calc(6px + var(--fx-new-tab-space)) !important;
+              @media (-moz-platform: macos) {
+                padding-inline-end: calc(6px + var(--fx-new-tab-space)) !important;
+              }
             }
             & #PanelUI-menu-button {
               border-start-end-radius: 0 !important;
@@ -636,7 +823,12 @@
             & #new-tab-button {
               position: absolute !important;
               inset-block-start: calc((var(--fx-toolbar-height) - 36px) / 2);
-              inset-inline-end: 8px;
+              inset-inline-end: calc(8px + var(--fx-end-controls, 0px));
+              @media (-moz-platform: windows) {
+                /* Follow the measured edge even when scaling changes the
+                   button widths. Keep the estimate for older Firefox. */
+                inset-inline-end: calc(18px + anchor(--fx-caption start, 138px));
+              }
               z-index: 2;
               width: 36px !important;
               display: flex !important;

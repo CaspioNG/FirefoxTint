@@ -1,18 +1,25 @@
 /* Keep Favorites and background changes on Firefox Home and New Tab. */
 @-moz-document url("about:newtab"), url("about:home") {
-  @media (-moz-platform: macos) and (display-mode: browser)
-         and (prefers-reduced-transparency: no-preference)
-         and (forced-colors: none) and (prefers-contrast: no-preference) {
+  @media (display-mode: browser) and (forced-colors: none) and (prefers-contrast: no-preference) and
+         ((-moz-platform: windows) or
+          ((-moz-platform: macos) and (prefers-reduced-transparency: no-preference))) {
     :root:not(.darkWallpaper, .lightWallpaper) body.activity-stream {
       --fx-home-surface: light-dark(#ffffffc2, rgb(66 66 66 / 40%));
       --fx-home-background: light-dark(#eeeff1, #212121);
-      @media -moz-pref("browser.tabs.allow_transparent_browser") {
+      @media (-moz-platform: macos) and -moz-pref("browser.tabs.allow_transparent_browser") {
         --fx-home-background: light-dark(rgb(238 239 241 / 80%), rgb(33 33 33 / 55%));
       }
       background:
         radial-gradient(ellipse at 8% 35%, light-dark(#fff6, transparent), transparent 54%),
         radial-gradient(ellipse at 85% 65%, light-dark(#a7cdff30, transparent), transparent 58%),
         var(--fx-home-background) fixed !important;
+
+      /* Windows applies the shared percentage to the Home backing in
+         userChrome.css. Leave user-selected wallpapers alone. */
+      @media (-moz-platform: windows) and -moz-pref("browser.tabs.allow_transparent_browser") and
+             (-moz-windows-mica) and (prefers-reduced-transparency: no-preference) {
+        background: transparent !important;
+      }
 
       @media (prefers-color-scheme: dark) {
         & .nova-enabled .top-sites-list-wrapper::before {
