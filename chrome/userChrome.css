@@ -214,14 +214,59 @@
         &:has(.tabbrowser-tab[selected][visuallyselected]:is(
           [label="Gmail"], [label$=" - Gmail"]
         )) {
-          --fx-background: light-dark(#f6f8fc, #202124);
           --fx-site-edge: var(--fx-background);
           --fx-toolbar-shadow: none;
-          --fx-surface: light-dark(#e9eef6, #333437);
-          --fx-tab-strip: #2c2d30;
-          --fx-selected-tab: #47484b;
-          &:has(.tabbrowser-tab[selected][visuallyselected][label="Gmail"]) {
-            --fx-background: light-dark(#f0f4f9, #1e1f20);
+          @media (-moz-platform: windows) {
+            --fx-background: light-dark(#f6f8fc, #202124);
+            --fx-surface: light-dark(#e9eef6, #333437);
+            --fx-tab-strip: #2c2d30;
+            --fx-selected-tab: #47484b;
+            &:has(.tabbrowser-tab[selected][visuallyselected][label="Gmail"]) {
+              --fx-background: light-dark(#f0f4f9, #1e1f20);
+            }
+          }
+          /* Use the Search mail color for both the inbox and landing page. */
+          @media (-moz-platform: macos) {
+            --fx-background: #e8edf5;
+            --fx-surface: var(--fx-background);
+            --fx-hover: #dbe4f0;
+            --fx-tab-strip: #eef1f4;
+            --fx-selected-tab: #fff;
+            --fx-reflection: none;
+            --fx-rim: inset 0 0 0 1px #c7d1df;
+            & #navigator-toolbox {
+              &:not(.fullscreen-floating-toolbox, [fullscreenShouldAnimate]) {
+                transition-duration: 0s !important;
+              }
+              color-scheme: light;
+              --tab-selected-color-scheme: light;
+              --fx-ink: #202124;
+              --tab-text-color-selected: var(--fx-ink);
+              --toolbarbutton-icon-fill: var(--fx-ink);
+              --toolbar-field-color: #202124;
+              --toolbar-field-focus-color: #202124;
+              --urlbarView-highlight-background: var(--fx-hover);
+              --urlbarView-highlight-color: #202124;
+            }
+          }
+        }
+
+        /* Reddit thread and community titles can be arbitrary. Match the
+           end of the current Reddit favicon data, never a generic r/ title. */
+        @media (-moz-platform: macos) and (prefers-color-scheme: dark) {
+          &:has(.tabbrowser-tab[selected][visuallyselected]:is(
+            [label="Reddit"], [label="Reddit - The heart of the internet"],
+            [image$="0Ya81+H+CbXeZmQLpFAAAAABJRU5ErkJggg=="]
+          )) {
+            --fx-background: #0e1113;
+            --fx-site-edge: var(--fx-background);
+            --fx-toolbar-shadow: none;
+            --fx-surface: #2a3236;
+            --fx-tab-strip: #13181b;
+            --fx-selected-tab: #263034;
+            & #navigator-toolbox:not(.fullscreen-floating-toolbox, [fullscreenShouldAnimate]) {
+              transition-duration: 0s !important;
+            }
           }
         }
 
@@ -795,6 +840,16 @@
             @media (prefers-color-scheme: light) {
               & .tabbrowser-tab:not([selected], [multiselected], :hover) .tab-label {
                 color: var(--fx-ink, black);
+              }
+            }
+          }
+          @media (-moz-platform: macos) {
+            & #tabbrowser-tabs[orient="horizontal"] {
+              /* Let remaining tabs grow during a mouse close. Firefox marks its
+                 temporary width lock !important, but uses normal widths for drags. */
+              &:not([overflow], [using-closing-tabs-spacer])
+                .tabbrowser-tab[fadein]:not([pinned], [closing])[style*="max-width:"][style*="px !important"] {
+                max-width: var(--tab-max-width) !important;
               }
             }
           }
