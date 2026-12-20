@@ -214,14 +214,40 @@
         &:has(.tabbrowser-tab[selected][visuallyselected]:is(
           [label="Gmail"], [label$=" - Gmail"]
         )) {
-          --fx-background: light-dark(#f6f8fc, #202124);
           --fx-site-edge: var(--fx-background);
           --fx-toolbar-shadow: none;
-          --fx-surface: light-dark(#e9eef6, #333437);
-          --fx-tab-strip: #2c2d30;
-          --fx-selected-tab: #47484b;
-          &:has(.tabbrowser-tab[selected][visuallyselected][label="Gmail"]) {
-            --fx-background: light-dark(#f0f4f9, #1e1f20);
+          @media (-moz-platform: windows) {
+            --fx-background: light-dark(#f6f8fc, #202124);
+            --fx-surface: light-dark(#e9eef6, #333437);
+            --fx-tab-strip: #2c2d30;
+            --fx-selected-tab: #47484b;
+            &:has(.tabbrowser-tab[selected][visuallyselected][label="Gmail"]) {
+              --fx-background: light-dark(#f0f4f9, #1e1f20);
+            }
+          }
+          /* Use the Search mail color for both the inbox and landing page. */
+          @media (-moz-platform: macos) {
+            --fx-background: #e8edf5;
+            --fx-surface: var(--fx-background);
+            --fx-hover: #dbe4f0;
+            --fx-tab-strip: #eef1f4;
+            --fx-selected-tab: #fff;
+            --fx-reflection: none;
+            --fx-rim: inset 0 0 0 1px #c7d1df;
+            & #navigator-toolbox {
+              &:not(.fullscreen-floating-toolbox, [fullscreenShouldAnimate]) {
+                transition-duration: 0s !important;
+              }
+              color-scheme: light;
+              --tab-selected-color-scheme: light;
+              --fx-ink: #202124;
+              --tab-text-color-selected: var(--fx-ink);
+              --toolbarbutton-icon-fill: var(--fx-ink);
+              --toolbar-field-color: #202124;
+              --toolbar-field-focus-color: #202124;
+              --urlbarView-highlight-background: var(--fx-hover);
+              --urlbarView-highlight-color: #202124;
+            }
           }
         }
 
