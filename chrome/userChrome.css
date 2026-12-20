@@ -798,6 +798,16 @@
               }
             }
           }
+          @media (-moz-platform: macos) {
+            & #tabbrowser-tabs[orient="horizontal"] {
+              /* Let remaining tabs grow during a mouse close. Firefox marks its
+                 temporary width lock !important, but uses normal widths for drags. */
+              &:not([overflow], [using-closing-tabs-spacer])
+                .tabbrowser-tab[fadein]:not([pinned], [closing])[style*="max-width:"][style*="px !important"] {
+                max-width: var(--tab-max-width) !important;
+              }
+            }
+          }
           & .tab-background[selected] {
             background-image: var(--fx-reflection);
             border-radius: 18px !important;
