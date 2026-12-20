@@ -18,8 +18,8 @@ On Windows 11 22H2 or newer, turn on **Windows Settings → Accessibility → Vi
 
 - Set `widget.windows.mica` to `true` for a wallpaper tint. For Acrylic blur, also set `widget.windows.mica.toplevel-backdrop` to `2` if supported.
 - Open `Windows-opacity.html` from the extracted ZIP. Pick **0%** (clear tint) to **100%** (solid), then click **Save userChrome.css**. Exit Firefox and replace the theme’s `chrome/userChrome.css` with that file.
-- To keep personal edits, change only `--fx-windows-opacity: 72%;` in your existing stylesheet instead. The preview uses a sample backdrop. Windows supplies the actual colors.
-- To extend the Home toolbar tint to the New Tab page, optionally set `browser.tabs.allow_transparent_browser` to `true`. This affects every tab and may affect sidebars. Turn it off if websites look different.
+- To keep personal edits, change only `--fx-windows-opacity: 72%;` in your existing stylesheet instead. The slider adjusts the Home backdrop. Buttons and the address bar keep their own shading. Windows supplies the actual colors.
+- Leave page transparency off for normal browsing. To extend the Home toolbar tint to the New Tab page, optionally set `browser.tabs.allow_transparent_browser` to `true`. This affects every tab and may affect sidebars. Turn it off if websites look different.
 
 Restart Firefox to apply changes. Without a supported backdrop the theme stays solid.
 
