@@ -64,6 +64,11 @@
         --fx-free-space: calc(100cqi - var(--fx-columns) * var(--col-width));
         column-gap: clamp(var(--space-medium), var(--fx-free-space) / (var(--fx-columns) - 1), 28px) !important;
         row-gap: 12px !important;
+        @media (-moz-platform: macos) {
+          /* Tighten wide rows without changing the tiles or the left edge. */
+          column-gap: clamp(var(--space-medium), var(--fx-free-space) / (var(--fx-columns) - 1), 22px) !important;
+          row-gap: 10px !important;
+        }
         @container content-grid (width < calc(6 * 75px + 5 * 0.75rem)) {
           grid-template-columns: repeat(auto-fill, var(--col-width)) !important;
         }
