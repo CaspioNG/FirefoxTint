@@ -1,0 +1,26 @@
+name: Check Firefox Tint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-theme:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run static theme checks
+        run: bash tests/check-theme.sh
+      - name: Check and verify local macOS packaging
+        run: |
+          bash -n scripts/release-macos.sh
+          ./scripts/release-macos.sh prepare "CI package check (not a release)."
+          ./scripts/release-macos.sh check
