@@ -251,6 +251,25 @@
           }
         }
 
+        /* Reddit thread and community titles can be arbitrary. Match the
+           end of the current Reddit favicon data, never a generic r/ title. */
+        @media (-moz-platform: macos) and (prefers-color-scheme: dark) {
+          &:has(.tabbrowser-tab[selected][visuallyselected]:is(
+            [label="Reddit"], [label="Reddit - The heart of the internet"],
+            [image$="0Ya81+H+CbXeZmQLpFAAAAABJRU5ErkJggg=="]
+          )) {
+            --fx-background: #0e1113;
+            --fx-site-edge: var(--fx-background);
+            --fx-toolbar-shadow: none;
+            --fx-surface: #2a3236;
+            --fx-tab-strip: #13181b;
+            --fx-selected-tab: #263034;
+            & #navigator-toolbox:not(.fullscreen-floating-toolbox, [fullscreenShouldAnimate]) {
+              transition-duration: 0s !important;
+            }
+          }
+        }
+
         &:has(.tabbrowser-tab[selected][visuallyselected][label$=" / X"]) {
           --fx-background: light-dark(#fff, #000);
           --fx-site-edge: var(--fx-background);
