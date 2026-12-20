@@ -2,7 +2,7 @@
 
 A Safari-inspired CSS theme for Firefox on macOS. New Tab looks glassy, the address bar stays centered, and the tab row hides when only one tab is open.
 
-[**Download for macOS (v1.1.0)**](https://github.com/CaspioNG/FirefoxTint/releases/download/v1.1.0/FirefoxTint.zip) · [Install](#install) · [Uninstall](#uninstall) · [Windows 11 preview](#windows-11-preview)
+[**Download for macOS (v1.2.0)**](https://github.com/CaspioNG/FirefoxTint/releases/download/v1.2.0/FirefoxTint.zip) · [Install](#install) · [Uninstall](#uninstall) · [Windows 11 preview](#windows-11-preview)
 
 No extension required. Tested on macOS with Firefox 162.0.1.
 
@@ -10,7 +10,7 @@ No extension required. Tested on macOS with Firefox 162.0.1.
 | --- | --- |
 | [![Translucent New Tab with Favorites and the tab row hidden](docs/dark.webp)](docs/dark.webp) | [![Firefox website with a solid toolbar and centered address](docs/web.webp)](docs/web.webp) |
 
-Version 1.1.0 includes toolbar color presets for Kick, Twitch, Gmail, X, GitHub and YouTube (dark mode). Other sites use the default toolbar color.
+Tint has toolbar color presets for Kick, Twitch, Gmail, X and GitHub. Dark mode also includes Reddit and YouTube. Other sites use the default toolbar color.
 
 ## Install
 
@@ -24,17 +24,16 @@ Version 1.1.0 includes toolbar color presets for Kick, Twitch, Gmail, X, GitHub 
 
 Quit Firefox, remove only Tint’s files or merged lines and restore your backups. Reopen Firefox, [restore the four settings](docs/setup.md#update-or-remove) in `about:config` and restart.
 
-## What’s new
-
-**Unreleased** · These macOS fixes aren’t in the v1.1.0 download.
+## What’s new in v1.2.0 for macOS
 
 - Tabs resize as you close one, even when the pointer stays still.
 - Gmail’s landing page and inbox share one toolbar color.
 - Reddit’s new dark preset checks the tab icon so unrelated thread titles stay neutral.
+- Favorites sit closer together on wide New Tab pages.
 
 ## Windows 11 preview
 
-[Download the Windows preview](https://github.com/CaspioNG/FirefoxTint/releases/latest/download/FirefoxTint-Windows-Preview.zip) · [Windows setup and transparency](docs/windows.md)
+[Download the Windows preview](https://github.com/CaspioNG/FirefoxTint/releases/download/v1.1.0/FirefoxTint-Windows-Preview.zip) · [Windows setup and transparency](docs/windows.md)
 
 Simulated on macOS. Native Windows testing is pending.
 
