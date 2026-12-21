@@ -390,6 +390,13 @@
         --fx-tab-strip: rgb(113 113 113 / 40%);
         --fx-selected-tab: rgb(104 104 104 / 68%);
 
+        /* Keep controls legible even when the Home tint is fully clear. */
+        @media (-moz-platform: windows) and (-moz-windows-mica) and (prefers-reduced-transparency: no-preference) {
+          --fx-surface: light-dark(rgb(255 255 255 / 76%), rgb(35 37 43 / 80%));
+          --fx-tab-strip: rgb(24 25 29 / 80%);
+          --fx-selected-tab: rgb(75 78 85 / 88%);
+        }
+
         /* The toolbar works independently of transparent page rendering. */
         @media (-moz-platform: macos) and -moz-pref("browser.tabs.allow_transparent_browser") {
           & #browser {
@@ -595,16 +602,18 @@
         & #forward-button {
           list-style-image: url("chrome://global/skin/icons/arrow-right.svg") !important;
         }
-        & #back-button + #forward-button {
-          /* Paint the divider inside the capsule without moving either hit area. */
-          --fx-divider: light-dark(#16161b30, #ffffff38);
-          background-image: linear-gradient(var(--fx-divider), var(--fx-divider)),
-                            var(--fx-reflection) !important;
-          background-size: 1px 20px, auto !important;
-          background-repeat: no-repeat !important;
-          background-position: left center, center !important;
-          &:dir(rtl) {
-            background-position: right center, center !important;
+        @media (-moz-platform: macos) {
+          & #back-button + #forward-button {
+            /* Paint the divider inside the capsule without moving either hit area. */
+            --fx-divider: light-dark(#16161b30, #ffffff38);
+            background-image: linear-gradient(var(--fx-divider), var(--fx-divider)),
+                              var(--fx-reflection) !important;
+            background-size: 1px 20px, auto !important;
+            background-repeat: no-repeat !important;
+            background-position: left center, center !important;
+            &:dir(rtl) {
+              background-position: right center, center !important;
+            }
           }
         }
         & #back-button:has(+ #forward-button),
@@ -842,15 +851,11 @@
                 color: var(--fx-ink, black);
               }
             }
-          }
-          @media (-moz-platform: macos) {
-            & #tabbrowser-tabs[orient="horizontal"] {
-              /* Let remaining tabs grow during a mouse close. Firefox marks its
-                 temporary width lock !important, but uses normal widths for drags. */
-              &:not([overflow], [using-closing-tabs-spacer])
-                .tabbrowser-tab[fadein]:not([pinned], [closing])[style*="max-width:"][style*="px !important"] {
-                max-width: var(--tab-max-width) !important;
-              }
+            /* Let remaining tabs grow during a mouse close. Firefox marks its
+               temporary width lock !important, but uses normal widths for drags. */
+            &:not([overflow], [using-closing-tabs-spacer])
+              .tabbrowser-tab[fadein]:not([pinned], [closing])[style*="max-width:"][style*="px !important"] {
+              max-width: var(--tab-max-width) !important;
             }
           }
           & .tab-background[selected] {
