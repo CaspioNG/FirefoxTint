@@ -18,7 +18,6 @@
 !/docs/youtube.webp
 
 # Track only the tooling and community files intended for this repository.
-!/AGENTS.md
 !/CONTRIBUTING.md
 !/LICENSE
 !/tests/
@@ -27,13 +26,6 @@
 !/scripts/
 /scripts/*
 !/scripts/release-macos.sh
-!/.agents/
-/.agents/*
-!/.agents/skills/
-/.agents/skills/*
-!/.agents/skills/firefox-tint-release/
-/.agents/skills/firefox-tint-release/*
-!/.agents/skills/firefox-tint-release/SKILL.md
 !/.github/
 /.github/*
 !/.github/workflows/
