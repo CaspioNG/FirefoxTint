@@ -904,10 +904,9 @@
             }
           }
 
-          /* Collapse only a solitary tab without status or custom controls. */
+          /* Keep a lone tab hidden during media changes. Preserve sharing and custom controls. */
           &:has(#TabsToolbar #new-tab-button):has(.tabbrowser-tab[selected]):not(
-            :has(.tabbrowser-tab:is(:not([selected]), [pinned], [soundplaying], [muted], [sharing],
-                                     [activemedia-blocked], [pictureinpicture], [tab-note]),
+            :has(.tabbrowser-tab:is(:not([selected]), [pinned], [sharing], [tab-note]),
                  tab-group, tab-split-view-wrapper,
                  #TabsToolbar-customization-target > :not(#tabbrowser-tabs, #new-tab-button,
                    toolbarspring, #alltabs-button, #smartwindow-group-tabs-button,
