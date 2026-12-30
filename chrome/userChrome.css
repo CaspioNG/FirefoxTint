@@ -280,7 +280,10 @@
         }
 
         &:has(.tabbrowser-tab[selected][visuallyselected]:is(
-          [label="GitHub"], [label$=" · GitHub"], [label$=" - GitHub"]
+          [label="GitHub"], [label$=" · GitHub"], [label$=" - GitHub"],
+          /* Signed-in repositories can show only owner/name and a description.
+             Require the path signature from GitHub's SVG favicon as well. */
+          [label*="/"][image*="Ik0xNiAwQzcuMTYgMCAwIDcuMTYgMCAxNkMwIDIzLjA4"]
         )) {
           --fx-background: light-dark(#f6f8fa, #010409);
           --fx-site-edge: var(--fx-background);
@@ -381,10 +384,10 @@
         }
       }
 
-      /* Only a settled Home or New Tab gets glass. Search terms can replace
-         the URL, so never infer Home from the address text or a domain. */
+      /* A Favorite can be loading while Home is still on screen. Keep glass
+         until Firefox changes the local identity, icon or active pane. */
       &:has(#identity-box.localResource[pageproxystate="invalid"]):has(
-        .tabbrowser-tab[selected][visuallyselected][image="chrome://branding/content/icon32.png"]:not([busy])
+        .tabbrowser-tab[selected][visuallyselected][image="chrome://branding/content/icon32.png"]
       ):has(#tabbrowser-tabpanels:not([splitview], [pendingpaint])) {
         --fx-background: var(--fx-glass);
         --fx-tab-strip: rgb(113 113 113 / 40%);
@@ -401,6 +404,9 @@
         @media (-moz-platform: macos) and -moz-pref("browser.tabs.allow_transparent_browser") {
           & #browser {
             background-color: transparent !important;
+            & .deck-selected .browserContainer:has(> .browserStack > browser[primary="true"][transparent="true"]) {
+              background-color: transparent !important;
+            }
           }
         }
         /* On Windows paint the tint once behind the active Home page.
@@ -412,18 +418,6 @@
             & .deck-selected .browserContainer:has(> .browserStack > browser[primary="true"][transparent="true"]) {
               background-color: var(--fx-glass) !important;
             }
-          }
-        }
-      }
-
-      /* Let the local Home surface follow the toolbar until the address
-         changes. The new document gets its opaque backing immediately. */
-      @media (-moz-platform: macos) and -moz-pref("browser.tabs.allow_transparent_browser") {
-        &:has(#identity-box.localResource[pageproxystate="invalid"]):has(
-          .tabbrowser-tab[selected][visuallyselected][image="chrome://branding/content/icon32.png"]
-        ):has(#tabbrowser-tabpanels:not([splitview], [pendingpaint])) {
-          & #browser .deck-selected .browserContainer:has(> .browserStack > browser[primary="true"][transparent="true"]) {
-            background-color: transparent !important;
           }
         }
       }
