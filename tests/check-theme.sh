@@ -137,12 +137,9 @@ awk '
         selector ~ /\[chromehidden~="toolbar"\]/ && selector ~ /\[aiwindow-immersive-view\]/
   }
   function isLocalHome(selector) {
-    return (selector ~ /#identity-box\.localResource\[pageproxystate="invalid"\]/ &&
+    return (selector !~ /\[busy\]/ && selector ~ /#identity-box\.localResource\[pageproxystate="invalid"\]/ &&
         selector ~ /\.tabbrowser-tab\[selected\]\[visuallyselected\]\[image="chrome:\/\/branding\/content\/icon32.png"\]/ &&
         selector ~ /#tabbrowser-tabpanels:not\(\[splitview\], \[pendingpaint\]\)/)
-  }
-  function isSettledHome(selector) {
-    return isLocalHome(selector) && selector ~ /icon32.png"\]:not\(\[busy\]\)/
   }
   function isActivePane(selector) {
     return selector ~ /\.deck-selected/ && selector ~ /browser\[primary="true"\]\[transparent="true"\]/ &&
@@ -179,7 +176,8 @@ awk '
     if (index(site, "[label$=\" - Twitch\"]")) twitch = 1
     if (index(site, "[label$=\" - Gmail\"]")) gmail = 1
     if (index(site, "[label$=\" / X\"]")) xSite = 1
-    if (index(site, "[label=\"GitHub\"]") && index(site, "[label$=\" - GitHub\"]")) github = 1
+    if (index(site, "[label=\"GitHub\"]") && index(site, "[label$=\" - GitHub\"]") &&
+        index(site, "[label*=\"/\"][image*=")) github = 1
   }
   /--fx-background: #fff;/ && index(scope[depth], "[label$=\" · GitHub · GitHub\"]") {
     githubHome = 1
@@ -264,7 +262,7 @@ awk '
     opaque = 1
   }
   rule[depth] ~ /& #browser$/ && /background-color: transparent/ {
-    if (!isSettledHome(scope[depth])) report("Only settled Home may clear the outer backing")
+    if (!isLocalHome(scope[depth])) report("Only local Home may clear the outer backing")
     clearHome = 1
   }
   scope[depth] ~ /& #browser/ && scope[depth] !~ /\.browserContainer/ {
@@ -294,7 +292,7 @@ awk '
   }
   scope[depth] ~ /\.browserContainer/ && /background-color: transparent/ {
     home = scope[depth]
-    if (!isLocalHome(home) || isSettledHome(home) || !isActivePane(home))
+    if (!isLocalHome(home) || !isActivePane(home))
       report("Keep website, inactive and split panes opaque")
   }
   /mask: url\("data:image\/svg/ {
@@ -312,7 +310,7 @@ awk '
         guard ~ /\[tab-note\]/ && guard ~ /tab-group/ && guard ~ /tab-split-view-wrapper/)
       singleTab = 1
   }
-  /--fx-selected-tab: rgb\(104 104 104/ { raisedHome = isSettledHome(scope[depth]) }
+  /--fx-selected-tab: rgb\(104 104 104/ { raisedHome = isLocalHome(scope[depth]) }
   /--fx-tab-rim: inset 0 0 0 1px/ { raisedEdge = 1 }
   /anchor-name: --fx-tabs-end;/ {
     tabEnd = scope[depth] ~ /#tabbrowser-tabs\[orient="horizontal"\].*:not\(\[overflow\], \[movingtab\]\).*#tabbrowser-arrowscrollbox-periphery/
@@ -395,7 +393,7 @@ awk '
     if (!shadowDefined || !toolbarShadow || !abovePage || !loadingSpace) report("Check toolbar shadow placement and loading space")
     if (!youtubeFlat || !adaptiveFlat) report("Keep matched website edges free of the toolbar shadow")
     if (solidBar != solidStrip || solidBar != solidTab) report("Missing opaque tab colors on websites")
-    if (!isSettledHome(glassBar)) report("Only Home and New Tab should use the glass toolbar")
+    if (!isLocalHome(glassBar)) report("Only Home and New Tab should use the glass toolbar")
     if (!shield) report("Missing compact VPN shield")
     if (!raisedHome || !raisedEdge || !switchFade) report("Missing active-tab contrast or transition")
     if (!tabEnd || !paintedStrip) report("Stop the strip at the last tab during mouse-close width locks")
