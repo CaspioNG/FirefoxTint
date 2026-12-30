@@ -303,6 +303,15 @@ awk '
       report("Keep the shield mask off the VPN status layers and overflow menu")
     shield = 1
   }
+  rule[depth] ~ /#TabsToolbar$/ && /^[[:space:]]*height: 0 !important;/ &&
+      rule[depth-1] ~ /:has\(\.tabbrowser-tab\[selected\]\)/ {
+    guard = rule[depth-1]
+    if (guard ~ /\[(soundplaying|muted|activemedia-blocked|pictureinpicture)\]/)
+      report("Media activity must not reveal a single tab")
+    if (guard ~ /:not\(\[selected\]\)/ && guard ~ /\[pinned\]/ && guard ~ /\[sharing\]/ &&
+        guard ~ /\[tab-note\]/ && guard ~ /tab-group/ && guard ~ /tab-split-view-wrapper/)
+      singleTab = 1
+  }
   /--fx-selected-tab: rgb\(104 104 104/ { raisedHome = isSettledHome(scope[depth]) }
   /--fx-tab-rim: inset 0 0 0 1px/ { raisedEdge = 1 }
   /anchor-name: --fx-tabs-end;/ {
@@ -390,6 +399,7 @@ awk '
     if (!shield) report("Missing compact VPN shield")
     if (!raisedHome || !raisedEdge || !switchFade) report("Missing active-tab contrast or transition")
     if (!tabEnd || !paintedStrip) report("Stop the strip at the last tab during mouse-close width locks")
+    if (!singleTab) report("Preserve single-tab hiding and its status exceptions")
     if (!rebalance) report("Let remaining tabs expand without waiting for mouse movement")
     if (!compact || !compactBar || !alignedPlus || !fitsWindow) report("Check compact toolbar and suggestion placement")
     if (!panels || !restingRim || !focus || !pinned) report("Check menu scope, address focus and pinned tab styling")
